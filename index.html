@@ -583,7 +583,9 @@ function renderMap(){
       if(c.base)L.marker(LL[k],{icon:L.divIcon({className:'',html:'<div class="lm-base">N</div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:500}).bindTooltip('Base Norvale · São José dos Campos-SP').addTo(LLayer);
       else L.circleMarker(LL[k],{radius:5,color:isDark()?'#eee':'#222',weight:1.5,fillColor:isDark()?'#222':'#fff',fillOpacity:1}).bindTooltip(c.n+' · '+c.c).addTo(LLayer);
     });
-    LM.fitBounds([LL.SJC,...act.flatMap(t=>[LL[t.o],LL[t.d]])],{padding:[30,30]});
+    const bounds=L.latLngBounds([LL.SJC,...act.flatMap(t=>[LL[t.o],LL[t.d]])]);
+    const fit=()=>{LM.invalidateSize();LM.fitBounds(bounds,{padding:[30,30],maxZoom:8,animate:false})};
+    fit();setTimeout(fit,60);setTimeout(fit,400);
   }
   act.forEach(t=>{
     const a=LL[t.o],b=LL[t.d],f=t.done/t.km,pos=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
