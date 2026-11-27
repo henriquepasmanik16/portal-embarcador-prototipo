@@ -194,6 +194,8 @@ tr.click:hover td{background:var(--surface2)}
 /* mapa real (Leaflet) */
 #map{height:440px;border-radius:10px;overflow:hidden;isolation:isolate;background:var(--map-bg)}
 #map.leaflet-container{font-family:Montserrat,system-ui,sans-serif}
+#map .leaflet-tile-pane{filter:saturate(.35) contrast(.95)}
+#map.dark-tiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.3) brightness(.85)}
 .lm-truck{position:relative;width:16px;height:16px;cursor:pointer}
 .lm-truck i{position:absolute;inset:0;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 28%,transparent)}
 .lm-truck span{position:absolute;left:50%;bottom:19px;transform:translateX(-50%);font:700 10.5px Montserrat,sans-serif;background:#fff;color:#181818;padding:1px 5px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -563,13 +565,13 @@ function renderKpis(){
 const LL={SJC:[-23.18,-45.88],CJM:[-23.36,-46.88],JDI:[-23.19,-46.88],CPS:[-22.90,-47.06],GRU:[-23.46,-46.53],EXT:[-22.85,-46.32],RIO:[-22.79,-43.31],BTM:[-19.97,-44.20],CWB:[-25.53,-49.20]};
 let LM=null,LT=null,LLayer=null,LKey=null,LTrucks={};
 function isDark(){return root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches}
-function tileUrl(){return `https://{s}.basemaps.cartocdn.com/${isDark()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`}
+function tileUrl(){$('#map').classList.toggle('dark-tiles',isDark());return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'}
 function renderMap(){
   if(!window.L){renderMapSvg();return}
   if(!LM){
     $('#map').innerHTML='';
     LM=L.map('map',{scrollWheelZoom:false,zoomSnap:.25});
-    LT=L.tileLayer(tileUrl(),{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:13}).addTo(LM);
+    LT=L.tileLayer(tileUrl(),{attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',maxZoom:13}).addTo(LM);
     LLayer=L.layerGroup().addTo(LM);
   }
   const act=trips.filter(t=>t.state!=='entregue');
