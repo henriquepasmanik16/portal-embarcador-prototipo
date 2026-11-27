@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 /* Paleta: vermelho #B90D23 / #A40519, grafite #121212 / #181818, branco e cinzas */
 :root{
@@ -109,7 +111,7 @@ tr.click:hover td{background:var(--surface2)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
 /* map */
-.map svg{width:100%;height:auto;display:block;border-radius:10px;background:var(--map-bg)}
+.map #map>svg{width:100%;height:auto;display:block;border-radius:10px;background:var(--map-bg)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -188,6 +190,15 @@ tr.click:hover td{background:var(--surface2)}
 .tg .name{flex:1}
 .tg .name small{display:block;color:var(--muted)}
 .tg label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
+
+/* mapa real (Leaflet) */
+#map{height:440px;border-radius:10px;overflow:hidden;isolation:isolate;background:var(--map-bg)}
+#map.leaflet-container{font-family:Montserrat,system-ui,sans-serif}
+.lm-truck{position:relative;width:16px;height:16px;cursor:pointer}
+.lm-truck i{position:absolute;inset:0;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 28%,transparent)}
+.lm-truck span{position:absolute;left:50%;bottom:19px;transform:translateX(-50%);font:700 10.5px Montserrat,sans-serif;background:#fff;color:#181818;padding:1px 5px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lm-base{width:22px;height:22px;border-radius:6px;background:#b90d23;color:#fff;font:700 11px Montserrat,sans-serif;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+@media (max-width:860px){#map{height:330px}}
 
 /* login */
 .login{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:16px;overflow-y:auto;background:radial-gradient(circle at 20% 10%,rgba(185,13,35,.35),transparent 45%),#121212}
@@ -408,6 +419,7 @@ document.getElementById('themeBtn').onclick=()=>{
   const dark=root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   root.dataset.theme=dark?'light':'dark';
   try{localStorage.setItem('pe-theme',root.dataset.theme)}catch(e){}
+  if(LT){LT.setUrl(tileUrl());LKey=null;renderMap()}
 };
 
 // ---------- helpers ----------
@@ -547,7 +559,43 @@ function renderKpis(){
     ['Entregas hoje',done,'todas com canhoto digital','']
   ].map(k=>`<div class="card kpi"><div class="lbl">${k[0]}</div><div class="val tabular">${k[1]}</div><div class="delta ${k[3]}">${k[2]}</div></div>`).join('');
 }
+// coordenadas reais (lat, lon)
+const LL={SJC:[-23.18,-45.88],CJM:[-23.36,-46.88],JDI:[-23.19,-46.88],CPS:[-22.90,-47.06],GRU:[-23.46,-46.53],EXT:[-22.85,-46.32],RIO:[-22.79,-43.31],BTM:[-19.97,-44.20],CWB:[-25.53,-49.20]};
+let LM=null,LT=null,LLayer=null,LKey=null,LTrucks={};
+function isDark(){return root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches}
+function tileUrl(){return `https://{s}.basemaps.cartocdn.com/${isDark()?'dark_all':'light_all'}/{z}/{x}/{y}{r}.png`}
 function renderMap(){
+  if(!window.L){renderMapSvg();return}
+  if(!LM){
+    $('#map').innerHTML='';
+    LM=L.map('map',{scrollWheelZoom:false,zoomSnap:.25});
+    LT=L.tileLayer(tileUrl(),{attribution:'© OpenStreetMap © CARTO',subdomains:'abcd',maxZoom:13}).addTo(LM);
+    LLayer=L.layerGroup().addTo(LM);
+  }
+  const act=trips.filter(t=>t.state!=='entregue');
+  if(LKey!==CL){
+    LKey=CL;LLayer.clearLayers();LTrucks={};
+    const used=new Set(['SJC']);act.forEach(t=>{used.add(t.o);used.add(t.d)});
+    act.forEach(t=>L.polyline([LL[t.o],LL[t.d]],{color:isDark()?'#bbb':'#555',weight:2,dashArray:'6 6',opacity:.6,interactive:false}).addTo(LLayer));
+    used.forEach(k=>{const c=C[k];
+      if(c.base)L.marker(LL[k],{icon:L.divIcon({className:'',html:'<div class="lm-base">N</div>',iconSize:[22,22],iconAnchor:[11,11]}),zIndexOffset:500}).bindTooltip('Base Norvale · São José dos Campos-SP').addTo(LLayer);
+      else L.circleMarker(LL[k],{radius:5,color:isDark()?'#eee':'#222',weight:1.5,fillColor:isDark()?'#222':'#fff',fillOpacity:1}).bindTooltip(c.n+' · '+c.c).addTo(LLayer);
+    });
+    LM.fitBounds([LL.SJC,...act.flatMap(t=>[LL[t.o],LL[t.d]])],{padding:[30,30]});
+  }
+  act.forEach(t=>{
+    const a=LL[t.o],b=LL[t.d],f=t.done/t.km,pos=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+    const st=status(t),col=st.k==='risco'?'var(--bad)':t.state==='parado'?'var(--warn)':t.state==='doca'?'var(--info)':'var(--ok)';
+    const html=`<div class="lm-truck" style="--c:${col}"><i></i><span>${t.id}</span></div>`;
+    const tip=`<b>${t.id}</b> · ${st.l}<br>${C[t.o].n} → ${C[t.d].n}<br>Previsão ${hm(eta(t))} · ${Math.round(t.km-t.done)} km`;
+    let m=LTrucks[t.id];
+    if(!m){m=L.marker(pos,{zIndexOffset:1000}).on('click',()=>openTrip(t.id)).bindTooltip(tip,{direction:'top',offset:[0,-10]}).addTo(LLayer);LTrucks[t.id]=m}
+    else{m.setLatLng(pos);m.setTooltipContent(tip)}
+    if(m._h!==html){m.setIcon(L.divIcon({className:'',html,iconSize:[16,16],iconAnchor:[8,8]}));m._h=html}
+  });
+  Object.keys(LTrucks).forEach(id=>{if(!act.some(t=>t.id===id)){LLayer.removeLayer(LTrucks[id]);delete LTrucks[id]}});
+}
+function renderMapSvg(){
   const W=560,H=420;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa das viagens">`;
   for(let x=20;x<W;x+=60)s+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--map-line)" stroke-width=".6" opacity=".6"/>`;
@@ -663,7 +711,7 @@ function go(v){
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   if(v==='pods')renderPods();if(v==='docks')renderDocks();if(v==='esg')renderEsg();
   window.scrollTo({top:0});
-  try{localStorage.setItem('pe-view',v)}catch(e){}
+  if(v==='overview'&&LM)setTimeout(()=>LM.invalidateSize(),0);
 }
 document.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 
@@ -795,7 +843,7 @@ function login(key){
   $('#askBtns').innerHTML=`<button class="btn sm" data-ask="Onde está a ${t0}?">Onde está a ${t0}?</button><button class="btn sm" data-ask="Quantas viagens em risco?">Viagens em risco?</button><button class="btn sm" data-ask="Canhoto da ${d0}">Canhoto da ${d0}</button><button class="btn sm" data-ask="Onde está a ${key==='varejo'?'31201':'20481'}?" title="Viagem de outro cliente">Viagem de outro cliente</button>`;
   $('#msgs').innerHTML='';addMsg(`Olá, ${CL.user.split(' ')[0]}! Sou o assistente da Central 24h Norvale. Você recebe aqui os alertas das viagens da ${CL.name} e pode perguntar sobre qualquer carga sua. 🚚`,false);
   $('#pkBase').value=CL.base;$('#pkPeak').value=Math.round(CL.base*1.7);
-  closeDrawer();go('overview');renderAlerts();pkCalc();pkRender();renderDocks(null);render();
+  LKey=null;closeDrawer();go('overview');renderAlerts();pkCalc();pkRender();renderDocks(null);render();
   $('#login').classList.remove('on');
 }
 
