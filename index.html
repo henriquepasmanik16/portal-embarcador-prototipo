@@ -189,6 +189,26 @@ tr.click:hover td{background:var(--surface2)}
 .tg .name small{display:block;color:var(--muted)}
 .tg label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
 
+/* login */
+.login{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:16px;overflow-y:auto;background:radial-gradient(circle at 20% 10%,rgba(185,13,35,.35),transparent 45%),#121212}
+.login.on{display:grid}
+.lg-box{background:var(--surface);border-radius:16px;width:min(480px,100%);padding:26px;border-top:4px solid var(--red);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.lg-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.lg-brand .txt{font-weight:700;font-size:22px;line-height:1;color:var(--text)}
+.lg-brand .txt em{display:block;font-style:normal;font-weight:500;color:var(--brand);font-size:12px;letter-spacing:.12em}
+.lg-brand span{font-family:Oswald,Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-left:1px solid var(--line);padding-left:12px}
+.lg-box h2{font-family:Oswald,Montserrat,sans-serif;text-transform:uppercase;margin:0 0 4px;font-size:24px}
+.lg-muted{color:var(--muted);margin:0 0 14px}
+.lg-cl{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;margin-bottom:8px;transition:border-color .15s,background .15s}
+.lg-cl:hover,.lg-cl:focus-visible{border-color:var(--brand);background:var(--brand-bg)}
+.lg-cl .avatar{background:var(--brand);color:#fff;flex:none;width:38px;height:38px}
+.lg-t{flex:1;min-width:0}
+.lg-t small{display:block;color:var(--muted);font-size:12px}
+.lg-go{color:var(--brand);font-size:18px}
+.lg-prod{margin-top:14px;background:var(--surface2);border-radius:10px;padding:11px 13px;font-size:12.5px;color:var(--muted)}
+.lg-prod b{color:var(--text)}
+.lg-foot{margin-top:12px;text-align:center;font-size:11.5px;color:var(--muted)}
+
 /* misc */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);border-left:4px solid var(--red);color:#fff;padding:11px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:60;max-width:calc(100% - 32px);font-size:13.5px}
 .toast.on{opacity:1;transform:translateX(-50%)}
@@ -232,8 +252,18 @@ tr.click:hover td{background:var(--surface2)}
   <div class="spacer"></div>
   <div class="clock tabular"><span>Simulação ×30 · </span><b id="clock">--:--</b></div>
   <button class="themebtn" id="themeBtn" title="Alternar tema">◐</button>
-  <div class="client"><div class="nm" style="text-align:right;line-height:1.2"><b>Varejo Exemplo S.A.</b><br><span style="opacity:.75;font-size:12px">Ana · Logística</span></div><div class="avatar">AV</div></div>
+  <div class="client"><div class="nm" style="text-align:right;line-height:1.2"><b id="hdClient"></b><br><span style="opacity:.75;font-size:12px" id="hdUser"></span></div><div class="avatar" id="hdAv"></div><button class="themebtn" id="logoutBtn" title="Sair">Sair</button></div>
 </header>
+<div class="login on" id="login">
+  <div class="lg-box">
+    <div class="lg-brand"><div class="txt">Norvale<em>transportes</em></div><span>Portal do Embarcador</span></div>
+    <h2>Entrar</h2>
+    <p class="lg-muted">Demonstração: escolha um cliente fictício. Cada empresa enxerga <b>somente as próprias cargas</b>.</p>
+    <div id="lgList"></div>
+    <div class="lg-prod"><b>🔒 No portal real:</b> e-mail e senha individuais, verificação em duas etapas, opção de login corporativo (Microsoft ou Google), perfis de acesso por usuário e dados filtrados no servidor pelo CNPJ do cliente.</div>
+    <div class="lg-foot">Protótipo conceitual · dados fictícios</div>
+  </div>
+</div>
 
 <div class="app">
   <nav class="side" id="nav">
@@ -252,7 +282,7 @@ tr.click:hover td{background:var(--surface2)}
     <section class="view on" id="v-overview">
       <h1>Visão geral</h1>
       <p class="sub">Tudo o que a central de operações enxerga, agora visível para você, em tempo real.</p>
-      <div class="notice"><b>Protótipo:</b> dados fictícios e simulação acelerada (1 minuto a cada 2 segundos). Um incidente vai acontecer em instantes para mostrar o alerta preditivo.</div>
+      <div class="notice" id="scopeNote"></div>
       <div class="grid kpis" id="kpis"></div>
       <div class="grid two" style="margin-top:16px">
         <div class="card map"><h3>Viagens em andamento <span class="r">clique num caminhão</span></h3><div id="map"></div>
@@ -351,14 +381,12 @@ tr.click:hover td{background:var(--surface2)}
         </div>
         <div class="card">
           <div class="phone">
-            <div class="ph"><div class="avatar">M</div><div><b>Norvale · Central 24h</b><small>conta comercial verificada</small></div></div>
+            <div class="ph"><div class="avatar">N</div><div><b>Norvale · Central 24h</b><small>conta comercial verificada</small></div></div>
             <div class="msgs" id="msgs"></div>
             <form class="composer" id="chatForm"><input id="chatIn" placeholder="Ex.: onde está a 20483?" autocomplete="off"><button aria-label="Enviar">➤</button></form>
           </div>
           <div class="row" style="justify-content:center;margin-top:10px;gap:6px">
-            <button class="btn sm" data-ask="Onde está a 20481?">Onde está a 20481?</button>
-            <button class="btn sm" data-ask="Quantas viagens em risco?">Viagens em risco?</button>
-            <button class="btn sm" data-ask="Canhoto da 20470">Canhoto da 20470</button>
+            <span id="askBtns" class="row" style="justify-content:center;gap:6px"></span>
           </div>
         </div>
       </div>
@@ -404,34 +432,45 @@ const C={
   BTM:{n:'CD Betim',c:'Betim-MG',x:428,y:74},
   CWB:{n:'CD São José dos Pinhais',c:'São José dos Pinhais-PR',x:78,y:372},
 };
-const T0=new Date(); T0.setSeconds(0,0);
+let T0=new Date(); T0.setSeconds(0,0);
 let simNow=new Date(T0);
 const SPEED=72; // km/h médio
 const plates=['FTR-4B21','GHX-7C03','EAK-2J88','FNL-9D14','RTQ-1F57','BCM-6H22','DWS-3K40','KPZ-8A65'];
 const drivers=['Carlos R.','Marcos T.','Juliana P.','Rogério S.','Edson L.','Paulo V.','Fernanda M.','André C.'];
-const raw=[
-  ['20481','CJM','RIO',430,.42],['20482','EXT','CWB',560,.66],['20483','GRU','BTM',580,.48],['20484','JDI','RIO',470,.86],
-  ['20485','CPS','GRU',105,.55],['20486','CJM','BTM',560,.12],['20487','RIO','CJM',430,.93],['20488','CWB','EXT',560,.22]
-];
-const trips=raw.map((r,i)=>{
+// ---------- clientes (cada um só enxerga os próprios dados) ----------
+const CLIENTS={
+  varejo:{name:'Varejo Exemplo S.A.',cnpj:'12.345.678/0001-90',user:'Ana Souza',role:'Logística · Administradora',ini:'VE',seg:'Varejo e e-commerce',otif:'98,6%',esgK:1,base:18,off:0,
+    trips:[['20481','CJM','RIO',430,.42],['20482','EXT','CWB',560,.66],['20483','GRU','BTM',580,.48],['20484','JDI','RIO',470,.86],
+           ['20485','CPS','GRU',105,.55],['20486','CJM','BTM',560,.12],['20487','RIO','CJM',430,.93],['20488','CWB','EXT',560,.22]],
+    incident:{id:'20483',reason:'Retenção na Fernão Dias (BR-381), km 512, por acidente na pista'},
+    delivered:[['20470','CJM','RIO',-210,'Rafael G. (conferente)',''],['20471','EXT','GRU',-150,'Simone A. (recebimento)',''],
+               ['20472','JDI','CWB',-95,'Tiago N. (conferente)','1 volume avariado. Vídeo da descarga anexado.'],['20473','CPS','RIO',-48,'Bruna F. (recebimento)',''],['20469','GRU','BTM',-320,'Luiz H. (conferente)','']],
+    reservations:[{camp:'Black Friday 2026',route:'Cajamar → Duque de Caxias',n:34,st:'Em execução'}]},
+  eletro:{name:'Eletro Exemplo Ltda.',cnpj:'98.765.432/0001-10',user:'Bruno Lima',role:'Supply chain · Operação',ini:'EE',seg:'Eletroeletrônicos',otif:'97,9%',esgK:.58,base:9,off:3,
+    trips:[['31201','EXT','RIO',420,.35],['31202','CPS','CWB',470,.58],['31203','EXT','BTM',470,.74],['31204','JDI','CWB',430,.44],['31205','CPS','RIO',500,.18]],
+    incident:{id:'31204',reason:'Fila de fiscalização na Régis Bittencourt (BR-116), km 340'},
+    delivered:[['31190','EXT','RIO',-180,'Marcelo D. (recebimento)',''],['31191','CPS','BTM',-75,'Patrícia S. (conferente)','']],
+    reservations:[{camp:'Natal 2026',route:'Extrema → Duque de Caxias',n:14,st:'Aguardando confirmação'}]},
+  farma:{name:'Farma Exemplo S.A.',cnpj:'45.678.901/0001-23',user:'Carla Nunes',role:'Distribuição · Operação',ini:'FE',seg:'Farmacêutico · carga controlada',otif:'99,3%',esgK:.37,base:6,off:5,
+    trips:[['42101','GRU','RIO',400,.52],['42102','CJM','CWB',420,.30],['42103','GRU','BTM',580,.61],['42104','JDI','RIO',470,.20]],
+    incident:{id:'42101',reason:'Lentidão na Via Dutra (BR-116), km 220, por obras na pista'},
+    delivered:[['42095','GRU','RIO',-130,'Lúcia M. (farmacêutica responsável)',''],['42096','CJM','BTM',-60,'Roberto A. (conferente)','']],
+    reservations:[]}
+};
+let CL=null,trips=[],delivered=[],reservations=[];
+function buildTrips(cl){return cl.trips.map((r,j)=>{
+  const i=j+cl.off;
   const [id,o,d,km,p]=r;
   const done=km*p;
   const etaMin=(km-done)/SPEED*60;
   const startOff=Math.round(-done/SPEED*60-35);
   const w0=addMin(T0,Math.round(etaMin/30)*30-30+(i%2?15:0));
   let wStart=w0, wEnd=addMin(w0,90);
-  if(id==='20483'){wEnd=addMin(T0,Math.round(etaMin)+18);wStart=addMin(wEnd,-90);}
-  return {id,o,d,km,done,plate:plates[i],driver:drivers[i],state:'rota',stopUntil:null,stopReason:'',
+  if(id===cl.incident.id){wEnd=addMin(T0,Math.round(etaMin)+18);wStart=addMin(wEnd,-90);}
+  return {id,o,d,km,done,plate:plates[i%8],driver:drivers[i%8],state:'rota',stopUntil:null,stopReason:'',
     pallets:22+((i*7)%10),nf:14+((i*11)%30),wStart,wEnd,departed:addMin(T0,startOff),events:[],arrivedAt:null,deliveredAt:null,dock:'Doca '+(1+i%6)};
-});
-// entregues
-const delivered=[
-  ['20470','CJM','RIO',-210,'Rafael G. (conferente)',''],
-  ['20471','EXT','GRU',-150,'Simone A. (recebimento)',''],
-  ['20472','JDI','CWB',-95,'Tiago N. (conferente)','1 volume avariado. Vídeo da descarga anexado.'],
-  ['20473','CPS','RIO',-48,'Bruna F. (recebimento)',''],
-  ['20469','GRU','BTM',-320,'Luiz H. (conferente)',''],
-].map((r,i)=>({id:r[0],o:r[1],d:r[2],km:400,done:400,state:'entregue',deliveredAt:addMin(T0,r[3]),receiver:r[4],issue:r[5],plate:plates[(i+3)%8],driver:drivers[(i+5)%8],pallets:26,nf:20+i*3,cte:cteKey(r[0]),events:[]}));
+})}
+function buildDelivered(cl){return cl.delivered.map((r,j)=>{const i=j+cl.off;return {id:r[0],o:r[1],d:r[2],km:400,done:400,state:'entregue',deliveredAt:addMin(T0,r[3]),receiver:r[4],issue:r[5],plate:plates[(i+3)%8],driver:drivers[(i+5)%8],pallets:26,nf:20+i*3,cte:cteKey(r[0]),events:[]}})}
 function cteKey(id){let s='3526 1104 5678 9000 0123 5700 1000 0'+id.slice(0,3)+' '+id.slice(3)+'10 0047 8812';return s}
 const all=()=>[...trips,...delivered];
 const byId=id=>all().find(t=>t.id===id);
@@ -464,6 +503,7 @@ function pushAlert(kind,title,text,tripId){
 // ---------- simulation ----------
 let tick=0;
 function step(){
+  if(!CL)return;
   tick++;
   simNow=addMin(simNow,1);
   trips.forEach(t=>{
@@ -481,8 +521,8 @@ function step(){
   });
   // incidente roteirizado
   if(tick===4){
-    const t=byId('20483');
-    t.stopUntil=addMin(simNow,48);t.state='parado';t.stopReason='Retenção na Fernão Dias (BR-381), km 512, por acidente na pista';
+    const t=byId(CL.incident.id);
+    t.stopUntil=addMin(simNow,48);t.state='parado';t.stopReason=CL.incident.reason;
     t.events.push({at:new Date(simNow),txt:t.stopReason,k:'alert'});
     pushAlert('bad',`Risco de atraso · viagem ${t.id}`,`${t.stopReason}. Nova previsão: ${hm(eta(t))} (janela até ${hm(t.wEnd)}). Sugestão: reagendar para a próxima janela livre no ${C[t.d].n}.`,t.id);
   }
@@ -502,7 +542,7 @@ function renderKpis(){
   const done=delivered.length+trips.filter(t=>t.state==='entregue').length;
   $('#kpis').innerHTML=[
     ['Viagens em andamento',inRoute,`${trips.filter(t=>t.state==='doca').length} na doca agora`,''],
-    ['Entregas no prazo (30 dias)','98,6%','▲ 0,8 p.p. vs. outubro',''],
+    ['Entregas no prazo (30 dias)',CL?CL.otif:'—','▲ 0,8 p.p. vs. outubro',''],
     ['Em risco de atraso',risk,risk?'aviso enviado antes do atraso':'nenhuma no momento',risk?'neg':''],
     ['Entregas hoje',done,'todas com canhoto digital','']
   ].map(k=>`<div class="card kpi"><div class="lbl">${k[0]}</div><div class="val tabular">${k[1]}</div><div class="delta ${k[3]}">${k[2]}</div></div>`).join('');
@@ -684,10 +724,11 @@ function renderPods(){
 // ---------- esg ----------
 function renderEsg(){
   const m=['jun','jul','ago','set','out','nov'];
-  const base=[612,640,655,701,742,803], real=[548,566,571,598,621,659];
+  const k=CL?CL.esgK:1;
+  const base=[612,640,655,701,742,803].map(v=>Math.round(v*k)), real=[548,566,571,598,621,659].map(v=>Math.round(v*k));
   const sumB=base.reduce((a,b)=>a+b),sumR=real.reduce((a,b)=>a+b);
   $('#esgKpis').innerHTML=[
-    ['CO₂e emitido · nov',real[5]+' t','2.140 viagens'],
+    ['CO₂e emitido · nov',real[5]+' t',Math.round(2140*k).toLocaleString('pt-BR')+' viagens'],
     ['CO₂e evitado · 6 meses',(sumB-sumR)+' t','vs. frota 100% diesel'],
     ['Intensidade','61 g/t·km','▼ 7% vs. junho'],
     ['Viagens com gás','32%','meta 2027: 50%']
@@ -706,7 +747,6 @@ function renderEsg(){
 // ---------- peak ----------
 const routes=[['CJM','RIO'],['JDI','RIO'],['CJM','BTM'],['EXT','CWB'],['GRU','BTM']];
 $('#pkRoute').innerHTML=routes.map((r,i)=>`<option value="${i}">${C[r[0]].c.replace(/-\w\w$/,'')} → ${C[r[1]].c.replace(/-\w\w$/,'')}</option>`).join('');
-const reservations=[{camp:'Black Friday 2026',route:'Cajamar → Duque de Caxias',n:34,st:'Em execução'}];
 function pkCalc(){
   const b=+$('#pkBase').value||0,p=+$('#pkPeak').value||0,ri=+$('#pkRoute').value;
   const own=b+6+ri, agg=8+(ri*2)%5, avail=own+agg, ok=p<=avail;
@@ -718,7 +758,7 @@ function pkCalc(){
   return {p,ok};
 }
 ['pkBase','pkPeak','pkRoute','pkCamp'].forEach(id=>$('#'+id).oninput=pkCalc);
-function pkRender(){$('#pkList').innerHTML=reservations.map(r=>`<div class="alert ${r.st==='Em execução'?'ok':'warn'}"><b>${r.camp}</b><p>${r.route} · ${r.n} viagens/dia</p><div style="margin-top:6px"><span class="pill ${r.st==='Em execução'?'p-ok':'p-warn'}">${r.st}</span></div></div>`).join('')}
+function pkRender(){$('#pkList').innerHTML=reservations.length?'':'<div class="empty">Nenhuma reserva ainda.</div>';if(reservations.length)$('#pkList').innerHTML=reservations.map(r=>`<div class="alert ${r.st==='Em execução'?'ok':'warn'}"><b>${r.camp}</b><p>${r.route} · ${r.n} viagens/dia</p><div style="margin-top:6px"><span class="pill ${r.st==='Em execução'?'p-ok':'p-warn'}">${r.st}</span></div></div>`).join('')}
 $('#pkBook').onclick=()=>{const {p}=pkCalc();const opt=$('#pkRoute').selectedOptions[0].textContent;reservations.unshift({camp:$('#pkCamp').value,route:opt,n:p,st:'Aguardando confirmação'});pkRender();toast('Pedido de capacidade enviado ao comercial Norvale.')};
 
 // ---------- alerts config + chat ----------
@@ -733,16 +773,33 @@ function answer(q){
     return `🚚 Viagem ${t.id} · ${C[t.o].n} → ${C[t.d].n}\nStatus: ${st.l}${t.state==='parado'?' ('+t.stopReason+')':''}\nFaltam ${Math.round(t.km-t.done)} km\nPrevisão: ${hm(eta(t))} · janela ${hm(t.wStart)}–${hm(t.wEnd)}`}
   if(/risco|atras/i.test(q)){const r=trips.filter(x=>status(x).k==='risco');return r.length?`${r.length} viagem(ns) em risco agora: ${r.map(x=>x.id+' (prev. '+hm(eta(x))+')').join(', ')}.`:'Nenhuma viagem em risco agora. 👍'}
   if(/quant|andamento|rota/i.test(q)){return `${trips.filter(x=>x.state==='rota'||x.state==='parado').length} viagens em andamento e ${trips.filter(x=>x.state==='doca').length} na doca.`}
-  return 'Posso informar onde está uma viagem (envie o número, ex.: 20481), viagens em risco ou enviar um canhoto. Para falar com uma pessoa da central 24h, digite "atendente".';
+  if(n&&!t)return `Não encontrei a viagem ${n} entre as cargas da ${CL.name.replace(/\.$/,'')}. Por segurança, só informo viagens da sua empresa. 🔒`;
+  return 'Posso informar onde está uma viagem (envie o número, ex.: '+CL.trips[0][0]+'), viagens em risco ou enviar um canhoto. Para falar com uma pessoa da central 24h, digite "atendente".';
 }
 function ask(q){addMsg(q,true);setTimeout(()=>addMsg(answer(q),false),600)}
 $('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(!v)return;$('#chatIn').value='';ask(v)};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a)ask(a.dataset.ask)});
-addMsg('Olá, Ana! Sou o assistente da Central 24h Norvale. Você recebe aqui os alertas das suas viagens e pode perguntar sobre qualquer carga. 🚚',false);
+// ---------- login de demonstração ----------
+$('#lgList').innerHTML=Object.entries(CLIENTS).map(([k,c])=>`<button class="lg-cl" data-login="${k}"><span class="avatar">${c.ini}</span><span class="lg-t"><b>${c.name}</b><small>CNPJ ${c.cnpj} · ${c.seg}</small><small>Entrar como <b>${c.user}</b> · ${c.role}</small></span><span class="lg-go">→</span></button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-login]');if(b)login(b.dataset.login)});
+$('#logoutBtn').onclick=()=>{CL=null;closeDrawer();closeModal();$('#login').classList.add('on');window.scrollTo({top:0})};
+function login(key){
+  CL=CLIENTS[key];
+  T0=new Date();T0.setSeconds(0,0);simNow=new Date(T0);tick=0;
+  trips=buildTrips(CL);delivered=buildDelivered(CL);reservations=CL.reservations.map(r=>({...r}));
+  alerts.length=0;for(const k in booked)delete booked[k];pendingTrip=null;
+  $('#alertCount').hidden=true;
+  $('#hdClient').textContent=CL.name;$('#hdUser').textContent=CL.user.split(' ')[0]+' · '+CL.role.split(' · ')[0];$('#hdAv').textContent=CL.ini;
+  $('#scopeNote').innerHTML=`<b>🔒 Acesso restrito:</b> você está vendo somente as cargas da <b>${CL.name}</b> (CNPJ ${CL.cnpj}). Clique em <b>Sair</b> e entre como outro cliente para comparar. Dados fictícios, simulação acelerada (1 min a cada 2 s); um incidente acontece em instantes.`;
+  const d0=CL.delivered[0][0],t0=CL.trips[0][0];
+  $('#askBtns').innerHTML=`<button class="btn sm" data-ask="Onde está a ${t0}?">Onde está a ${t0}?</button><button class="btn sm" data-ask="Quantas viagens em risco?">Viagens em risco?</button><button class="btn sm" data-ask="Canhoto da ${d0}">Canhoto da ${d0}</button><button class="btn sm" data-ask="Onde está a ${key==='varejo'?'31201':'20481'}?" title="Viagem de outro cliente">Viagem de outro cliente</button>`;
+  $('#msgs').innerHTML='';addMsg(`Olá, ${CL.user.split(' ')[0]}! Sou o assistente da Central 24h Norvale. Você recebe aqui os alertas das viagens da ${CL.name} e pode perguntar sobre qualquer carga sua. 🚚`,false);
+  $('#pkBase').value=CL.base;$('#pkPeak').value=Math.round(CL.base*1.7);
+  closeDrawer();go('overview');renderAlerts();pkCalc();pkRender();renderDocks(null);render();
+  $('#login').classList.remove('on');
+}
 
 // ---------- boot ----------
-renderAlerts();pkCalc();pkRender();render();
-try{const v=localStorage.getItem('pe-view');if(v&&document.getElementById('v-'+v))go(v)}catch(e){}
 setInterval(step,2000);
 })();
 </script>
