@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal do Embarcador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Paleta: vermelho #B90D23 / #A40519, grafite #121212 / #181818, branco e cinzas */
+:root{
+  --red:#b90d23;--red-dark:#a40519;--ink:#121212;
+  --bg:#f4f4f4;--surface:#ffffff;--surface2:#efefef;--text:#181818;--muted:#5e5e5e;--line:#e0e0e0;
+  --brand:#b90d23;--brand-bg:#fbe9eb;--brand-2:#333333;--accent:#b90d23;--ok:#1f8f4e;--ok-bg:#e3f4ea;--warn:#b86e00;--warn-bg:#fdf0d9;
+  --bad:#d4380d;--bad-bg:#fdebe4;--info:#2563a8;--info-bg:#e5edf7;--shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.06);
+  --map-bg:#ececec;--map-line:#d2d2d2;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f0f0f;--surface:#181818;--surface2:#222222;--text:#ececec;--muted:#a3a3a3;--line:#2e2e2e;
+    --brand:#e0283f;--brand-bg:#3a1218;--brand-2:#cfcfcf;--accent:#e0283f;--ok:#4cc27e;--ok-bg:#16301f;--warn:#f0b341;--warn-bg:#33270f;
+    --bad:#ff7a45;--bad-bg:#3a1f14;--info:#6fa8ff;--info-bg:#15263d;--shadow:0 1px 2px rgba(0,0,0,.5);
+    --map-bg:#141414;--map-line:#2c2c2c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f0f0f;--surface:#181818;--surface2:#222222;--text:#ececec;--muted:#a3a3a3;--line:#2e2e2e;
+  --brand:#e0283f;--brand-bg:#3a1218;--brand-2:#cfcfcf;--accent:#e0283f;--ok:#4cc27e;--ok-bg:#16301f;--warn:#f0b341;--warn-bg:#33270f;
+  --bad:#ff7a45;--bad-bg:#3a1f14;--info:#6fa8ff;--info-bg:#15263d;--shadow:0 1px 2px rgba(0,0,0,.5);
+  --map-bg:#141414;--map-line:#2c2c2c;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tabular{font-variant-numeric:tabular-nums}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:0 20px;height:58px;background:var(--ink);color:#fff;border-bottom:3px solid var(--red)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{height:30px;width:auto;display:block}
+.logo .txt{font-weight:700;font-size:19px;letter-spacing:-.01em;line-height:1}
+.logo .txt em{display:block;font-style:normal;font-weight:500;color:#e0283f;font-size:12px;letter-spacing:.12em}
+.logo .div{width:1px;height:28px;background:rgba(255,255,255,.25)}
+.logo small{font-family:Oswald,Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:14px;color:#fff}
+.badge-proto{font-size:11px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:3px 8px;border-radius:999px}
+.top .spacer{flex:1}
+.clock{font-size:12.5px;opacity:.9;text-align:right}
+.clock b{font-size:14px}
+.client{display:flex;align-items:center;gap:8px;font-size:13px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#333;display:grid;place-items:center;font-weight:600;font-size:12px}
+.themebtn{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:5px 9px}
+
+/* layout */
+.app{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 58px)}
+nav.side{background:var(--surface);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+nav.side button{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:8px;color:var(--muted);font-weight:500}
+nav.side button:hover{background:var(--surface2);color:var(--text)}
+nav.side button.on{background:var(--brand-bg);color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+nav.side .ico{width:18px;text-align:center}
+nav.side .count{margin-left:auto;background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:0 7px;font-weight:600}
+nav.side .foot{margin-top:auto;font-size:11.5px;color:var(--muted);padding:10px 12px;border-top:1px solid var(--line)}
+main{padding:22px 26px 60px;min-width:0}
+h1{font-family:Oswald,Montserrat,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.02em;font-size:26px;margin:0 0 4px}
+h1::after{content:"";display:block;width:44px;height:3px;background:var(--brand);margin-top:6px;border-radius:2px}
+.sub{color:var(--muted);margin:0 0 18px}
+.notice{background:var(--warn-bg);color:var(--text);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:10px;padding:9px 14px;margin-bottom:18px;font-size:13px}
+.notice b{color:var(--warn)}
+
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px;min-width:0}
+.card h3{margin:0 0 12px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+.card h3 .r{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--muted)}
+.kpi .lbl{color:var(--muted);font-size:12.5px}
+.kpi .val{font-size:27px;font-weight:700;margin:2px 0}
+.kpi .delta{font-size:12px;color:var(--ok)}
+.kpi .delta.neg{color:var(--bad)}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.two-eq{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--ok-bg);color:var(--ok)}
+.p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-bad{background:var(--bad-bg);color:var(--bad)}
+.p-info{background:var(--info-bg);color:var(--info)}
+.p-mute{background:var(--surface2);color:var(--muted)}
+
+/* table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--surface2)}
+.route{font-weight:600}
+.route small{display:block;font-weight:400;color:var(--muted)}
+.bar{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;width:110px}
+.bar>i{display:block;height:100%;background:var(--brand-2);border-radius:99px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:500}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* map */
+.map svg{width:100%;height:auto;display:block;border-radius:10px;background:var(--map-bg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+/* alerts list */
+.alerts{display:flex;flex-direction:column;gap:10px;max-height:410px;overflow:auto}
+.alert{border:1px solid var(--line);border-left:4px solid var(--info);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.alert.bad{border-left-color:var(--bad)}
+.alert.ok{border-left-color:var(--ok)}
+.alert.warn{border-left-color:var(--warn)}
+.alert .t{font-size:11.5px;color:var(--muted)}
+.alert b{display:block;margin:2px 0}
+.alert p{margin:0;color:var(--muted);font-size:13px}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(8,15,25,.45);z-index:40;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--surface);z-index:41;transform:translateX(100%);transition:transform .25s ease;overflow-y:auto;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+.drawer.on{transform:none}
+.drawer .hd{position:sticky;top:0;background:var(--surface);padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px;z-index:1}
+.drawer .hd h2{margin:0;font-size:18px}
+.drawer .bd{padding:18px 20px}
+.x{margin-left:auto;border:0;background:var(--surface2);border-radius:8px;width:34px;height:34px;font-size:18px}
+.sect{margin-bottom:22px}
+.sect h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{background:var(--surface2);border-radius:8px;padding:9px 11px}
+.fact .l{font-size:11.5px;color:var(--muted)}
+.fact .v{font-weight:600}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{position:relative;padding:0 0 16px 26px}
+.timeline li::before{content:"";position:absolute;left:7px;top:6px;bottom:-6px;width:2px;background:var(--line)}
+.timeline li:last-child::before{display:none}
+.timeline li i{position:absolute;left:0;top:3px;width:16px;height:16px;border-radius:50%;border:3px solid var(--line);background:var(--surface)}
+.timeline li.done i{border-color:var(--ok);background:var(--ok)}
+.timeline li.now i{border-color:var(--brand-2);background:var(--surface)}
+.timeline li.alert i{border-color:var(--bad);background:var(--bad)}
+.timeline .when{font-size:12px;color:var(--muted)}
+.eta-box{border-radius:12px;padding:14px 16px;background:var(--info-bg);margin-bottom:18px}
+.eta-box.risk{background:var(--bad-bg)}
+.eta-box .big{font-size:30px;font-weight:700}
+.eta-box .meta{font-size:12.5px;color:var(--muted)}
+.cams{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cam{aspect-ratio:4/3;border-radius:6px;background:linear-gradient(135deg,#2b3a4c,#16202c);color:#9fb3c8;font-size:10px;display:flex;align-items:flex-end;padding:4px;position:relative}
+.cam::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#3ddc84}
+
+/* docas */
+.dock-grid{display:grid;gap:4px;min-width:640px}
+.dock-grid .h{font-size:11.5px;color:var(--muted);text-align:center;padding:4px 0}
+.dock-grid .dl{font-size:12.5px;font-weight:600;display:flex;align-items:center}
+.slot{height:34px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-size:10.5px;display:grid;place-items:center;color:var(--muted)}
+.slot.free{cursor:pointer;border-style:dashed}
+.slot.free:hover{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.slot.busy{background:var(--surface2);color:var(--muted)}
+.slot.mnf{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.slot.new{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+
+/* chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px}
+
+/* phone */
+.phone{width:min(330px,100%);margin:0 auto;border-radius:30px;border:8px solid #1d2530;background:#e9e2d8;overflow:hidden;box-shadow:var(--shadow)}
+.phone .ph{background:#075e54;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.phone .ph .avatar{background:var(--red);width:34px;height:34px}
+.phone .ph small{display:block;opacity:.8;font-size:11px}
+.msgs{height:420px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%;background:#fff;color:#111;border-radius:10px;padding:7px 10px 4px;font-size:13px;box-shadow:0 1px 1px rgba(0,0,0,.1);white-space:pre-line}
+.msg.me{align-self:flex-end;background:#d9fdd3}
+.msg .tm{display:block;text-align:right;font-size:10px;color:#667}
+.composer{display:flex;gap:6px;padding:8px;background:#f0f0f0}
+.composer input{flex:1;border-radius:20px;border:0;background:#fff;color:#111}
+.composer button{border:0;background:#075e54;color:#fff;border-radius:50%;width:38px;height:38px}
+.toggles{display:flex;flex-direction:column}
+.tg{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tg .name{flex:1}
+.tg .name small{display:block;color:var(--muted)}
+.tg label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}
+
+/* misc */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);border-left:4px solid var(--red);color:#fff;padding:11px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:60;max-width:calc(100% - 32px);font-size:13.5px}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:50;background:rgba(8,15,25,.45);padding:16px}
+.modal.on{display:grid}
+.modal .box{background:var(--surface);border-radius:14px;padding:20px;width:min(440px,100%);box-shadow:var(--shadow)}
+.modal h3{margin:0 0 6px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field span{font-size:12.5px;color:var(--muted)}
+.cap{height:16px;background:var(--surface2);border-radius:99px;overflow:hidden;display:flex}
+.cap i{display:block;height:100%}
+.pod{border:1px dashed var(--line);border-radius:10px;padding:14px;background:var(--surface2)}
+.pod svg{width:100%;height:auto}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.view{display:none}
+.view.on{display:block}
+
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  nav.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 16px;position:sticky;top:58px;z-index:15}
+  nav.side{align-items:center;height:auto}
+  nav.side button{white-space:nowrap;padding:8px 10px;flex:none}
+  nav.side button.on{box-shadow:inset 0 -3px 0 var(--brand)}
+  nav.side .foot{display:none}
+  main{padding:18px 16px 60px}
+  .client .nm,.badge-proto,.clock span{display:none}
+  header.top{padding:0 16px;gap:10px}
+  .two-eq{grid-template-columns:1fr}
+}
+@media (max-width:480px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi .val{font-size:22px}.facts{grid-template-columns:1fr 1fr}.logo small{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">
+    <div class="txt">Norvale<em>transportes</em></div>
+    <span class="div"></span><small>Portal do Embarcador</small>
+  </div>
+  <span class="badge-proto">Protótipo conceitual</span>
+  <div class="spacer"></div>
+  <div class="clock tabular"><span>Simulação ×30 · </span><b id="clock">--:--</b></div>
+  <button class="themebtn" id="themeBtn" title="Alternar tema">◐</button>
+  <div class="client"><div class="nm" style="text-align:right;line-height:1.2"><b>Varejo Exemplo S.A.</b><br><span style="opacity:.75;font-size:12px">Ana · Logística</span></div><div class="avatar">AV</div></div>
+</header>
+
+<div class="app">
+  <nav class="side" id="nav">
+    <button data-v="overview" class="on"><span class="ico">▦</span>Visão geral</button>
+    <button data-v="trips"><span class="ico">⇄</span>Viagens</button>
+    <button data-v="docks"><span class="ico">▤</span>Agendar docas</button>
+    <button data-v="pods"><span class="ico">✓</span>Comprovantes</button>
+    <button data-v="esg"><span class="ico">♻</span>Emissões (ESG)</button>
+    <button data-v="peak"><span class="ico">↗</span>Planejar picos</button>
+    <button data-v="alerts"><span class="ico">✉</span>Alertas e WhatsApp<span class="count" id="alertCount" hidden>0</span></button>
+    <div class="foot">Dados fictícios para demonstração. Integra com a central 24h, a telemetria e as câmeras que a frota já possui.</div>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="view on" id="v-overview">
+      <h1>Visão geral</h1>
+      <p class="sub">Tudo o que a central de operações enxerga, agora visível para você, em tempo real.</p>
+      <div class="notice"><b>Protótipo:</b> dados fictícios e simulação acelerada (1 minuto a cada 2 segundos). Um incidente vai acontecer em instantes para mostrar o alerta preditivo.</div>
+      <div class="grid kpis" id="kpis"></div>
+      <div class="grid two" style="margin-top:16px">
+        <div class="card map"><h3>Viagens em andamento <span class="r">clique num caminhão</span></h3><div id="map"></div>
+          <div class="legend"><span><i style="background:var(--ok)"></i>No prazo</span><span><i style="background:var(--bad)"></i>Risco de atraso</span><span><i style="background:var(--warn)"></i>Parado</span><span><i style="background:var(--info)"></i>Na doca</span></div>
+        </div>
+        <div class="card"><h3>Alertas proativos <span class="r" id="alertsN"></span></h3><div class="alerts" id="alertList"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Próximas chegadas <span class="r"><button class="btn sm" data-go="trips">Ver todas</button></span></h3><div class="tbl-wrap" id="nextTbl"></div></div>
+    </section>
+
+    <!-- TRIPS -->
+    <section class="view" id="v-trips">
+      <h1>Viagens</h1>
+      <p class="sub">A previsão de chegada é recalculada a cada minuto com telemetria, trânsito e paradas. O risco aparece antes do atraso acontecer.</p>
+      <div class="row" style="margin-bottom:12px">
+        <input id="q" placeholder="Buscar viagem, CD ou placa" style="flex:1;min-width:180px">
+        <select id="fStatus"><option value="">Todos os status</option><option value="prazo">No prazo</option><option value="risco">Risco de atraso</option><option value="doca">Na doca</option><option value="entregue">Entregue</option></select>
+      </div>
+      <div class="card"><div class="tbl-wrap" id="tripTbl"></div></div>
+    </section>
+
+    <!-- DOCKS -->
+    <section class="view" id="v-docks">
+      <h1>Agendar docas</h1>
+      <p class="sub">Reserve a janela de descarga direto na agenda do CD. A Norvale ajusta a saída do caminhão para chegar dentro dela.</p>
+      <div class="row" style="margin-bottom:12px">
+        <select id="dockCd"></select>
+        <span class="pill p-mute">Hoje</span>
+        <span class="legend" style="margin:0"><span><i style="background:var(--brand)"></i>Norvale</span><span><i style="background:var(--surface2);border:1px solid var(--line)"></i>Outras transportadoras</span><span><i style="border:1px dashed var(--muted)"></i>Livre (clique para reservar)</span></span>
+      </div>
+      <div class="card"><div class="tbl-wrap"><div class="dock-grid" id="dockGrid"></div></div></div>
+    </section>
+
+    <!-- PODS -->
+    <section class="view" id="v-pods">
+      <h1>Comprovantes de entrega</h1>
+      <p class="sub">Canhoto digital assinado na doca, vinculado ao CT-e. Em caso de avaria, o trecho de vídeo das câmeras do caminhão fica anexado.</p>
+      <div class="card"><div class="tbl-wrap" id="podTbl"></div></div>
+    </section>
+
+    <!-- ESG -->
+    <section class="view" id="v-esg">
+      <h1>Emissões da sua operação</h1>
+      <p class="sub">CO₂ das suas cargas medido por viagem, pronto para o seu inventário de Escopo 3 (GHG Protocol). Mostra o efeito da frota Euro 6, do GNV e do biometano.</p>
+      <div class="grid kpis" id="esgKpis"></div>
+      <div class="grid two" style="margin-top:16px">
+        <div class="card chart"><h3>CO₂e por mês (t) <span class="r">Valores ilustrativos</span></h3><div id="esgChart"></div>
+          <div class="legend"><span><i style="background:var(--muted);opacity:.45"></i>Se fosse 100% diesel</span><span><i style="background:var(--ok)"></i>Emitido com a frota Norvale</span></div>
+        </div>
+        <div class="card"><h3>Relatórios</h3>
+          <p style="margin-top:0;color:var(--muted)">Arquivos prontos para auditoria e para o relatório de sustentabilidade da sua empresa.</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn" data-toast="Relatório Escopo 3 · nov/2026 gerado (PDF + planilha).">⬇ Escopo 3 · novembro 2026 (PDF + XLSX)</button>
+            <button class="btn" data-toast="Relatório anual 2026 será fechado em 31/12.">⬇ Consolidado anual 2026</button>
+            <button class="btn" data-toast="Certificado de CO₂ evitado emitido.">⬇ Certificado de CO₂ evitado</button>
+            <button class="btn" data-toast="Chave de API gerada para a sua plataforma ESG.">⚙ Conectar à plataforma ESG (API)</button>
+          </div>
+          <h3 style="margin-top:18px">Matriz de combustível nas suas viagens</h3>
+          <div class="cap"><i style="width:68%;background:var(--muted);opacity:.5"></i><i style="width:24%;background:var(--info)"></i><i style="width:8%;background:var(--ok)"></i></div>
+          <div class="legend"><span>Diesel S10 Euro 6 · 68%</span><span>GNV · 24%</span><span>Biometano · 8%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PEAK -->
+    <section class="view" id="v-peak">
+      <h1>Planejar picos</h1>
+      <p class="sub">Informe sua previsão de volume para campanhas e reserve capacidade com antecedência, com frota própria e agregados.</p>
+      <div class="grid two">
+        <div class="card">
+          <h3>Nova previsão</h3>
+          <div class="grid two-eq" style="gap:12px">
+            <label class="field"><span>Campanha</span><select id="pkCamp"><option>Natal 2026 · 01 a 23/dez</option><option>Volta às aulas · jan/2027</option><option>Dia das Mães · mai/2027</option><option>Black Friday 2027</option></select></label>
+            <label class="field"><span>Rota</span><select id="pkRoute"></select></label>
+            <label class="field"><span>Viagens por dia hoje</span><input id="pkBase" type="number" value="18" min="1"></label>
+            <label class="field"><span>Viagens por dia previstas no pico</span><input id="pkPeak" type="number" value="31" min="1"></label>
+          </div>
+          <div id="pkResult" style="margin-top:6px"></div>
+          <div class="row" style="margin-top:14px"><button class="btn pri" id="pkBook">Reservar capacidade</button><span style="color:var(--muted);font-size:12.5px">A confirmação chega em até 2 horas.</span></div>
+        </div>
+        <div class="card"><h3>Reservas de capacidade</h3><div id="pkList"></div></div>
+      </div>
+    </section>
+
+    <!-- ALERTS -->
+    <section class="view" id="v-alerts">
+      <h1>Alertas e assistente no WhatsApp</h1>
+      <p class="sub">Escolha o que quer receber. Os alertas da simulação chegam no celular ao lado, e o assistente responde "onde está minha carga?" 24 horas por dia.</p>
+      <div class="grid two">
+        <div class="card">
+          <h3>Quando avisar</h3>
+          <div class="toggles" id="toggles"></div>
+          <h3 style="margin-top:18px">Integração</h3>
+          <p style="margin:0 0 10px;color:var(--muted)">Os mesmos eventos podem ir direto para o seu WMS/ERP via API ou webhook.</p>
+          <button class="btn" data-toast="Documentação da API aberta (exemplo).">Ver documentação da API</button>
+        </div>
+        <div class="card">
+          <div class="phone">
+            <div class="ph"><div class="avatar">M</div><div><b>Norvale · Central 24h</b><small>conta comercial verificada</small></div></div>
+            <div class="msgs" id="msgs"></div>
+            <form class="composer" id="chatForm"><input id="chatIn" placeholder="Ex.: onde está a 20483?" autocomplete="off"><button aria-label="Enviar">➤</button></form>
+          </div>
+          <div class="row" style="justify-content:center;margin-top:10px;gap:6px">
+            <button class="btn sm" data-ask="Onde está a 20481?">Onde está a 20481?</button>
+            <button class="btn sm" data-ask="Quantas viagens em risco?">Viagens em risco?</button>
+            <button class="btn sm" data-ask="Canhoto da 20470">Canhoto da 20470</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+// ---------- theme ----------
+const root=document.documentElement;
+try{const t=localStorage.getItem('pe-theme');if(t)root.dataset.theme=t;}catch(e){}
+document.getElementById('themeBtn').onclick=()=>{
+  const dark=root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=dark?'light':'dark';
+  try{localStorage.setItem('pe-theme',root.dataset.theme)}catch(e){}
+};
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const addMin=(d,m)=>new Date(d.getTime()+m*60000);
+const diffMin=(a,b)=>Math.round((a-b)/60000);
+const fmtDur=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60);return h?`${h}h${pad(m%60)}`:`${m} min`};
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-toast]');if(b)toast(b.dataset.toast)});
+
+// ---------- data ----------
+const C={
+  SJC:{n:'Base Norvale',c:'São José dos Campos-SP',x:336,y:252,base:true},
+  CJM:{n:'CD Cajamar',c:'Cajamar-SP',x:214,y:268,lab:'l'},
+  JDI:{n:'CD Jundiaí',c:'Jundiaí-SP',x:196,y:236,lab:'l'},
+  CPS:{n:'CD Campinas',c:'Campinas-SP',x:168,y:204,lab:'l'},
+  GRU:{n:'CD Guarulhos',c:'Guarulhos-SP',x:262,y:290},
+  EXT:{n:'CD Extrema',c:'Extrema-MG',x:262,y:188},
+  RIO:{n:'CD Duque de Caxias',c:'Duque de Caxias-RJ',x:494,y:222,lab:'l'},
+  BTM:{n:'CD Betim',c:'Betim-MG',x:428,y:74},
+  CWB:{n:'CD São José dos Pinhais',c:'São José dos Pinhais-PR',x:78,y:372},
+};
+const T0=new Date(); T0.setSeconds(0,0);
+let simNow=new Date(T0);
+const SPEED=72; // km/h médio
+const plates=['FTR-4B21','GHX-7C03','EAK-2J88','FNL-9D14','RTQ-1F57','BCM-6H22','DWS-3K40','KPZ-8A65'];
+const drivers=['Carlos R.','Marcos T.','Juliana P.','Rogério S.','Edson L.','Paulo V.','Fernanda M.','André C.'];
+const raw=[
+  ['20481','CJM','RIO',430,.42],['20482','EXT','CWB',560,.66],['20483','GRU','BTM',580,.48],['20484','JDI','RIO',470,.86],
+  ['20485','CPS','GRU',105,.55],['20486','CJM','BTM',560,.12],['20487','RIO','CJM',430,.93],['20488','CWB','EXT',560,.22]
+];
+const trips=raw.map((r,i)=>{
+  const [id,o,d,km,p]=r;
+  const done=km*p;
+  const etaMin=(km-done)/SPEED*60;
+  const startOff=Math.round(-done/SPEED*60-35);
+  const w0=addMin(T0,Math.round(etaMin/30)*30-30+(i%2?15:0));
+  let wStart=w0, wEnd=addMin(w0,90);
+  if(id==='20483'){wEnd=addMin(T0,Math.round(etaMin)+18);wStart=addMin(wEnd,-90);}
+  return {id,o,d,km,done,plate:plates[i],driver:drivers[i],state:'rota',stopUntil:null,stopReason:'',
+    pallets:22+((i*7)%10),nf:14+((i*11)%30),wStart,wEnd,departed:addMin(T0,startOff),events:[],arrivedAt:null,deliveredAt:null,dock:'Doca '+(1+i%6)};
+});
+// entregues
+const delivered=[
+  ['20470','CJM','RIO',-210,'Rafael G. (conferente)',''],
+  ['20471','EXT','GRU',-150,'Simone A. (recebimento)',''],
+  ['20472','JDI','CWB',-95,'Tiago N. (conferente)','1 volume avariado. Vídeo da descarga anexado.'],
+  ['20473','CPS','RIO',-48,'Bruna F. (recebimento)',''],
+  ['20469','GRU','BTM',-320,'Luiz H. (conferente)',''],
+].map((r,i)=>({id:r[0],o:r[1],d:r[2],km:400,done:400,state:'entregue',deliveredAt:addMin(T0,r[3]),receiver:r[4],issue:r[5],plate:plates[(i+3)%8],driver:drivers[(i+5)%8],pallets:26,nf:20+i*3,cte:cteKey(r[0]),events:[]}));
+function cteKey(id){let s='3526 1104 5678 9000 0123 5700 1000 0'+id.slice(0,3)+' '+id.slice(3)+'10 0047 8812';return s}
+const all=()=>[...trips,...delivered];
+const byId=id=>all().find(t=>t.id===id);
+
+function eta(t){
+  if(t.state!=='rota'&&t.state!=='parado')return t.arrivedAt||t.deliveredAt;
+  let m=(t.km-t.done)/SPEED*60;
+  if(t.stopUntil&&t.stopUntil>simNow)m+=diffMin(t.stopUntil,simNow);
+  return addMin(simNow,m);
+}
+function status(t){
+  if(t.state==='entregue')return{k:'entregue',l:'Entregue',c:'p-mute'};
+  if(t.state==='doca')return{k:'doca',l:'Na doca',c:'p-info'};
+  const e=eta(t);
+  if(e>t.wEnd)return{k:'risco',l:'Risco de atraso',c:'p-bad'};
+  if(t.state==='parado')return{k:'prazo',l:'Parado · no prazo',c:'p-warn'};
+  return{k:'prazo',l:'No prazo',c:'p-ok'};
+}
+
+// ---------- alerts ----------
+const alerts=[];
+const msgsQ=[];
+function pushAlert(kind,title,text,tripId){
+  alerts.unshift({kind,title,text,tripId,at:new Date(simNow)});
+  addMsg(`${kind==='bad'?'⚠️':kind==='ok'?'✅':'🚚'} *${title}*\n${text}`,false);
+  const c=$('#alertCount');c.hidden=false;c.textContent=alerts.filter(a=>a.kind==='bad').length||alerts.length;
+  renderAlerts();
+}
+
+// ---------- simulation ----------
+let tick=0;
+function step(){
+  tick++;
+  simNow=addMin(simNow,1);
+  trips.forEach(t=>{
+    if(t.state==='rota'||t.state==='parado'){
+      if(t.stopUntil&&t.stopUntil>simNow){t.state='parado';return}
+      if(t.state==='parado'){t.state='rota';t.events.push({at:new Date(simNow),txt:'Viagem retomada',k:'done'});pushAlert('info',`Viagem ${t.id} retomada`,`Nova previsão de chegada: ${hm(eta(t))}.`,t.id)}
+      t.done=Math.min(t.km,t.done+SPEED/60);
+      if(t.done>=t.km){t.state='doca';t.arrivedAt=new Date(simNow);t.events.push({at:new Date(simNow),txt:`Chegou ao ${C[t.d].n} · ${t.dock}`,k:'done'});
+        pushAlert('ok',`Viagem ${t.id} chegou`,`Caminhão ${t.plate} na ${t.dock} do ${C[t.d].n}${simNow<=t.wEnd?', dentro da janela':''}.`,t.id)}
+    } else if(t.state==='doca'&&diffMin(simNow,t.arrivedAt)>=25){
+      t.state='entregue';t.deliveredAt=new Date(simNow);t.receiver='Conferente do CD';t.issue='';t.cte=cteKey(t.id);
+      t.events.push({at:new Date(simNow),txt:'Descarga concluída · canhoto digital assinado',k:'done'});
+      pushAlert('ok',`Entrega ${t.id} concluída`,`Canhoto digital assinado. Disponível em Comprovantes.`,t.id);
+    }
+  });
+  // incidente roteirizado
+  if(tick===4){
+    const t=byId('20483');
+    t.stopUntil=addMin(simNow,48);t.state='parado';t.stopReason='Retenção na Fernão Dias (BR-381), km 512, por acidente na pista';
+    t.events.push({at:new Date(simNow),txt:t.stopReason,k:'alert'});
+    pushAlert('bad',`Risco de atraso · viagem ${t.id}`,`${t.stopReason}. Nova previsão: ${hm(eta(t))} (janela até ${hm(t.wEnd)}). Sugestão: reagendar para a próxima janela livre no ${C[t.d].n}.`,t.id);
+  }
+  render();
+}
+
+// ---------- rendering ----------
+function render(){
+  $('#clock').textContent=hm(simNow);
+  renderKpis();renderMap();renderNext();renderTrips();
+  if(openId)openTrip(openId,true);
+  if($('#v-pods').classList.contains('on'))renderPods();
+}
+function renderKpis(){
+  const inRoute=trips.filter(t=>t.state==='rota'||t.state==='parado').length;
+  const risk=trips.filter(t=>status(t).k==='risco').length;
+  const done=delivered.length+trips.filter(t=>t.state==='entregue').length;
+  $('#kpis').innerHTML=[
+    ['Viagens em andamento',inRoute,`${trips.filter(t=>t.state==='doca').length} na doca agora`,''],
+    ['Entregas no prazo (30 dias)','98,6%','▲ 0,8 p.p. vs. outubro',''],
+    ['Em risco de atraso',risk,risk?'aviso enviado antes do atraso':'nenhuma no momento',risk?'neg':''],
+    ['Entregas hoje',done,'todas com canhoto digital','']
+  ].map(k=>`<div class="card kpi"><div class="lbl">${k[0]}</div><div class="val tabular">${k[1]}</div><div class="delta ${k[3]}">${k[2]}</div></div>`).join('');
+}
+function renderMap(){
+  const W=560,H=420;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa das viagens">`;
+  for(let x=20;x<W;x+=60)s+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--map-line)" stroke-width=".6" opacity=".6"/>`;
+  for(let y=20;y<H;y+=60)s+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--map-line)" stroke-width=".6" opacity=".6"/>`;
+  [['MG',380,120],['SP',150,290],['RJ',470,280],['PR',60,330]].forEach(l=>s+=`<text x="${l[1]}" y="${l[2]}" font-size="30" font-weight="700" fill="var(--map-line)">${l[0]}</text>`);
+  s+=`<path d="M300 300 Q 400 300 520 250" stroke="var(--map-line)" stroke-width="2" fill="none" stroke-dasharray="2 5"/><text x="420" y="320" font-size="11" fill="var(--muted)" font-style="italic">Oceano Atlântico</text>`;
+  const act=trips.filter(t=>t.state!=='entregue');
+  act.forEach(t=>{const a=C[t.o],b=C[t.d];s+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--brand-2)" stroke-width="1.6" stroke-dasharray="5 4" opacity=".45"/>`});
+  Object.entries(C).forEach(([k,c])=>{
+    s+= c.base? `<rect x="${c.x-7}" y="${c.y-7}" width="14" height="14" rx="3" fill="var(--brand)"/>`:`<circle cx="${c.x}" cy="${c.y}" r="5" fill="var(--surface)" stroke="var(--text)" stroke-width="1.5"/>`;
+    const right=c.lab!=='l'; s+=`<text x="${c.x+(right?10:-10)}" y="${c.y+(k==='RIO'?-10:4)}" text-anchor="${right?'start':'end'}" font-size="11" fill="var(--text)" font-weight="${c.base?700:500}">${c.base?'Norvale SJC':c.c.replace(/-(SP|MG|RJ|PR)$/,'')}</text>`;
+  });
+  act.forEach(t=>{
+    const a=C[t.o],b=C[t.d],f=t.done/t.km,x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
+    const st=status(t);const col=st.k==='risco'?'var(--bad)':t.state==='parado'?'var(--warn)':t.state==='doca'?'var(--info)':'var(--ok)';
+    s+=`<g class="truck" data-id="${t.id}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="13" fill="${col}" opacity=".18"/><circle cx="${x}" cy="${y}" r="7" fill="${col}" stroke="var(--surface)" stroke-width="2"/><text x="${x}" y="${y-13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">${t.id}</text></g>`;
+  });
+  s+='</svg>';
+  $('#map').innerHTML=s;
+  $('#map').querySelectorAll('.truck').forEach(g=>g.onclick=()=>openTrip(g.dataset.id));
+}
+function renderAlerts(){
+  $('#alertsN').textContent=alerts.length?`${alerts.length} hoje`:'';
+  $('#alertList').innerHTML=alerts.length?alerts.map(a=>`<div class="alert ${a.kind}"><div class="t">${hm(a.at)} · enviado por WhatsApp e e-mail</div><b>${a.title}</b><p>${a.text}</p>${a.tripId?`<div class="row" style="margin-top:8px"><button class="btn sm" data-trip="${a.tripId}">Ver viagem</button>${a.kind==='bad'?`<button class="btn sm pri" data-redock="${a.tripId}">Reagendar janela</button>`:''}</div>`:''}</div>`).join(''):'<div class="empty">Sem alertas por enquanto. Eles chegam aqui antes do problema virar atraso.</div>';
+}
+function tripRow(t,compact){
+  const st=status(t),e=eta(t),p=Math.round(t.done/t.km*100);
+  const late=st.k==='risco'?` <span style="color:var(--bad);font-size:12px">+${fmtDur(diffMin(e,t.wEnd))}</span>`:'';
+  return `<tr class="click" data-trip="${t.id}"><td class="tabular"><b>${t.id}</b><br><span style="color:var(--muted);font-size:12px">${t.plate}</span></td>
+  <td class="route">${C[t.o].n} → ${C[t.d].n}<small>${C[t.o].c} → ${C[t.d].c}</small></td>
+  <td><span class="pill ${st.c}">${st.l}</span></td>
+  ${compact?'':`<td><div class="bar"><i style="width:${p}%"></i></div><span style="font-size:12px;color:var(--muted)" class="tabular">${p}% · ${Math.round(t.km-t.done)} km restantes</span></td>`}
+  <td class="tabular"><b>${t.state==='entregue'?'Entregue '+hm(t.deliveredAt):hm(e)}</b>${late}</td>
+  <td class="tabular" style="color:var(--muted)">${t.wStart?hm(t.wStart)+'–'+hm(t.wEnd):'—'}</td></tr>`;
+}
+function head(compact){return `<thead><tr><th>Viagem</th><th>Rota</th><th>Status</th>${compact?'':'<th>Progresso</th>'}<th>Previsão</th><th>Janela</th></tr></thead>`}
+function renderNext(){
+  const l=trips.filter(t=>t.state==='rota'||t.state==='parado'||t.state==='doca').sort((a,b)=>eta(a)-eta(b)).slice(0,5);
+  $('#nextTbl').innerHTML=`<table>${head(true)}<tbody>${l.map(t=>tripRow(t,true)).join('')}</tbody></table>`;
+}
+function renderTrips(){
+  const q=($('#q').value||'').toLowerCase(),f=$('#fStatus').value;
+  const l=all().filter(t=>(!f||status(t).k===f)&&(!q||[t.id,t.plate,C[t.o].n,C[t.d].n,C[t.d].c].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(a.state==='entregue')-(b.state==='entregue')||eta(a)-eta(b));
+  $('#tripTbl').innerHTML=l.length?`<table>${head(false)}<tbody>${l.map(t=>tripRow(t,false)).join('')}</tbody></table>`:'<div class="empty">Nenhuma viagem encontrada.</div>';
+}
+$('#q').oninput=renderTrips;$('#fStatus').onchange=renderTrips;
+
+// ---------- drawer ----------
+let openId=null;
+function openTrip(id,refresh){
+  const t=byId(id);if(!t)return;openId=id;
+  const st=status(t),e=eta(t),risk=st.k==='risco';
+  const ev=[
+    {at:t.departed||addMin(t.deliveredAt,-420),txt:`Coleta e saída do ${C[t.o].n} · lacre eletrônico aplicado`,k:'done'},
+    ...t.events
+  ];
+  const remaining=t.state==='rota'||t.state==='parado';
+  let tl=ev.map(x=>`<li class="${x.k}"><i></i><div><b>${x.txt}</b><div class="when">${hm(x.at)}</div></div></li>`).join('');
+  if(remaining)tl+=`<li class="now"><i></i><div><b>${t.state==='parado'?'Parado':'Em trânsito'} · ${Math.round(t.km-t.done)} km até o destino</b><div class="when">agora · ${hm(simNow)}</div></div></li><li><i></i><div><b>Chegada prevista ao ${C[t.d].n}</b><div class="when">${hm(e)} · ${t.dock}</div></div></li>`;
+  const pod=t.state==='entregue';
+  $('#drawer').innerHTML=`<div class="hd"><div><div class="row" style="gap:8px"><h2 class="tabular">Viagem ${t.id}</h2><span class="pill ${st.c}">${st.l}</span></div><div style="color:var(--muted);font-size:13px;margin-top:3px">${C[t.o].c} → ${C[t.d].c}</div></div><button class="x" id="xDrawer" aria-label="Fechar">×</button></div>
+  <div class="bd">
+   ${pod?'':`<div class="eta-box ${risk?'risk':''}"><div class="meta">${t.state==='doca'?'Chegou às':'Previsão de chegada'} · confiança ±${t.state==='parado'?20:9} min</div><div class="big tabular">${hm(e)}</div><div class="meta">Janela agendada ${hm(t.wStart)}–${hm(t.wEnd)} · ${risk?`<b style="color:var(--bad)">${fmtDur(diffMin(e,t.wEnd))} além da janela</b>`:'dentro da janela'}</div>
+    ${risk?`<div class="row" style="margin-top:10px"><button class="btn sm pri" data-redock="${t.id}">Reagendar janela</button><button class="btn sm" data-toast="O CD foi avisado da nova previsão.">Avisar o CD</button></div>`:''}</div>`}
+   <div class="sect"><h4>Carga e veículo</h4><div class="facts">
+    <div class="fact"><div class="l">Placa</div><div class="v">${t.plate}</div></div>
+    <div class="fact"><div class="l">Motorista</div><div class="v">${t.driver}</div></div>
+    <div class="fact"><div class="l">Notas fiscais</div><div class="v tabular">${t.nf} NF-e</div></div>
+    <div class="fact"><div class="l">Volume</div><div class="v tabular">${t.pallets} pallets · baú seco</div></div>
+   </div></div>
+   ${pod?podBlock(t):''}
+   <div class="sect"><h4>Linha do tempo</h4><ul class="timeline">${tl}</ul></div>
+   ${pod?'':`<div class="sect"><h4>Segurança da carga</h4><div class="facts" style="margin-bottom:10px">
+    <div class="fact"><div class="l">Velocidade</div><div class="v tabular">${t.state==='rota'?(68+((tick*7+ +t.id)%14)):0} km/h</div></div>
+    <div class="fact"><div class="l">Lacre eletrônico</div><div class="v" style="color:var(--ok)">Íntegro</div></div>
+    <div class="fact"><div class="l">Rastreadores</div><div class="v">3 de 3 ativos</div></div>
+    <div class="fact"><div class="l">Bloqueador</div><div class="v">Armado · central 24h</div></div>
+   </div>
+   <div class="cams">${['Cabine','Motorista','Frontal','Lateral','Traseira'].map(c=>`<div class="cam">${c}</div>`).join('')}</div>
+   <p style="font-size:12.5px;color:var(--muted)">5 câmeras on-line. Por privacidade, o vídeo é liberado pela central mediante solicitação.</p>
+   <button class="btn sm" data-toast="Pedido de trecho de vídeo enviado à central 24h.">Solicitar trecho de vídeo</button></div>`}
+   <div class="row"><button class="btn" data-toast="Link de rastreio copiado. Válido por 48 h, sem login.">🔗 Compartilhar rastreio</button><button class="btn" data-toast="Chamado aberto com a central 24h.">Falar com a central</button></div>
+  </div>`;
+  if(!refresh){$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer').setAttribute('aria-hidden','false')}
+  $('#xDrawer').onclick=closeDrawer;
+}
+function podBlock(t){
+  return `<div class="sect"><h4>Canhoto digital</h4><div class="pod">
+  <svg viewBox="0 0 400 150"><rect x="1" y="1" width="398" height="148" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+   <text x="16" y="26" font-size="12" font-weight="700" fill="var(--text)">COMPROVANTE DE ENTREGA · CT-e vinculado</text>
+   <text x="16" y="46" font-size="10" fill="var(--muted)">${t.cte}</text>
+   <text x="16" y="72" font-size="11" fill="var(--text)">Recebido por: ${t.receiver}</text>
+   <text x="16" y="90" font-size="11" fill="var(--text)">Data/hora: ${t.deliveredAt.toLocaleDateString('pt-BR')} ${hm(t.deliveredAt)} · ${t.nf} NF-e · ${t.pallets} pallets</text>
+   <path d="M230 128 C 245 100, 255 135, 270 112 S 300 98, 310 124 S 340 104, 372 116" stroke="var(--brand-2)" stroke-width="2" fill="none"/>
+   <line x1="225" y1="132" x2="385" y2="132" stroke="var(--line)"/><text x="305" y="145" font-size="9" fill="var(--muted)" text-anchor="middle">assinatura digital + geolocalização</text>
+  </svg></div>
+  ${t.issue?`<p style="color:var(--bad);font-size:13px;margin:10px 0 0"><b>Ocorrência:</b> ${t.issue}</p><div class="row" style="margin-top:8px"><button class="btn sm" data-toast="Vídeo da descarga aberto (exemplo).">▶ Ver vídeo da descarga</button></div>`:''}
+  <div class="row" style="margin-top:10px"><button class="btn sm" data-toast="Canhoto em PDF baixado.">⬇ PDF</button><button class="btn sm" data-toast="XML do CT-e baixado.">⬇ XML do CT-e</button></div></div>`;
+}
+function closeDrawer(){openId=null;$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');$('#drawer').setAttribute('aria-hidden','true')}
+$('#scrim').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();closeModal()}});
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-trip]');if(r&&!e.target.closest('[data-redock]')){openTrip(r.dataset.trip);return}
+  const rd=e.target.closest('[data-redock]');if(rd){closeDrawer();go('docks');$('#dockCd').value=byId(rd.dataset.redock).d;renderDocks(rd.dataset.redock);toast('Escolha uma janela livre (tracejada) para a viagem '+rd.dataset.redock+'.')}
+  const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+});
+
+// ---------- nav ----------
+function go(v){
+  document.querySelectorAll('nav.side button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  if(v==='pods')renderPods();if(v==='docks')renderDocks();if(v==='esg')renderEsg();
+  window.scrollTo({top:0});
+  try{localStorage.setItem('pe-view',v)}catch(e){}
+}
+document.querySelectorAll('nav.side button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+// ---------- docks ----------
+const dests=['RIO','BTM','CWB','CJM','GRU','EXT'];
+$('#dockCd').innerHTML=dests.map(k=>`<option value="${k}">${C[k].n} · ${C[k].c}</option>`).join('');
+const booked={};
+let pendingTrip=null;
+function seeded(a,b){const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)}
+function renderDocks(forTrip){
+  if(forTrip!==undefined)pendingTrip=forTrip;
+  const cd=$('#dockCd').value, H=[];for(let h=6;h<22;h++)H.push(h);
+  const g=$('#dockGrid');g.style.gridTemplateColumns=`70px repeat(${H.length},minmax(34px,1fr))`;
+  let s='<div></div>'+H.map(h=>`<div class="h">${pad(h)}h</div>`).join('');
+  const cdIdx=dests.indexOf(cd);
+  const mine=trips.filter(t=>t.d===cd&&t.wStart);
+  for(let d=1;d<=6;d++){
+    s+=`<div class="dl">Doca ${d}</div>`;
+    H.forEach(h=>{
+      const key=`${cd}-${d}-${h}`;
+      const m=mine.find(t=>t.dock==='Doca '+d&&t.wStart.getHours()<=h&&h<t.wEnd.getHours()+ (t.wEnd.getMinutes()?1:0));
+      if(booked[key])s+=`<div class="slot new" title="Reservado agora">${booked[key]}</div>`;
+      else if(m)s+=`<div class="slot mnf" title="Viagem ${m.id}">${m.id.slice(-3)}</div>`;
+      else if(h<=simNow.getHours())s+=`<div class="slot busy" style="opacity:.45">—</div>`;
+      else if(seeded(cdIdx*10+d,h)<.5)s+=`<div class="slot busy">ocup.</div>`;
+      else s+=`<div class="slot free" data-slot="${key}" data-h="${h}" data-d="${d}">livre</div>`;
+    });
+  }
+  g.innerHTML=s;
+  g.querySelectorAll('.slot.free').forEach(el=>el.onclick=()=>bookSlot(cd,+el.dataset.d,+el.dataset.h,el.dataset.slot));
+}
+$('#dockCd').onchange=()=>renderDocks(null);
+function bookSlot(cd,d,h,key){
+  const opts=trips.filter(t=>t.d===cd&&t.state!=='entregue');
+  openModal(`<h3>Reservar doca ${d} · ${pad(h)}:00–${pad(h+1)}:30</h3><p style="color:var(--muted);margin-top:0">${C[cd].n}</p>
+  <label class="field"><span>Viagem</span><select id="mTrip">${opts.map(t=>`<option ${t.id===pendingTrip?'selected':''} value="${t.id}">${t.id} · previsão ${hm(eta(t))}</option>`).join('')}<option value="nova">Nova coleta (ainda sem viagem)</option></select></label>
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="mCancel">Cancelar</button><button class="btn pri" id="mOk">Confirmar reserva</button></div>`);
+  $('#mCancel').onclick=closeModal;
+  $('#mOk').onclick=()=>{
+    const id=$('#mTrip').value;booked[key]=id==='nova'?'nova':id.slice(-3);
+    const t=byId(id);
+    if(t){const ns=new Date(simNow);ns.setHours(h,0,0,0);t.wStart=ns;t.wEnd=addMin(ns,90);t.dock='Doca '+d;
+      t.events.push({at:new Date(simNow),txt:`Janela reagendada para ${pad(h)}:00–${pad(h+1)}:30 · Doca ${d}`,k:'done'});
+      pushAlert('ok',`Janela reagendada · viagem ${t.id}`,`Nova janela ${pad(h)}:00–${pad(h+1)}:30 na Doca ${d} do ${C[cd].n}. Previsão ${hm(eta(t))}: ${eta(t)<=t.wEnd?'dentro da janela':'ainda fora da janela'}.`,t.id);}
+    pendingTrip=null;closeModal();renderDocks();render();toast('Reserva confirmada com o CD.');
+  };
+}
+function openModal(h){$('#modalBox').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+
+// ---------- pods ----------
+function renderPods(){
+  const l=all().filter(t=>t.state==='entregue').sort((a,b)=>b.deliveredAt-a.deliveredAt);
+  $('#podTbl').innerHTML=`<table><thead><tr><th>Viagem</th><th>Rota</th><th>Entregue</th><th>Recebedor</th><th>Canhoto</th><th>Ocorrência</th><th></th></tr></thead><tbody>${l.map(t=>`<tr class="click" data-trip="${t.id}"><td class="tabular"><b>${t.id}</b></td><td class="route">${C[t.o].n} → ${C[t.d].n}</td><td class="tabular">${hm(t.deliveredAt)}</td><td>${t.receiver}</td><td><span class="pill p-ok">Assinado</span></td><td>${t.issue?'<span class="pill p-bad">Avaria · vídeo anexado</span>':'<span class="pill p-mute">Nenhuma</span>'}</td><td><button class="btn sm">Abrir</button></td></tr>`).join('')}</tbody></table>`;
+}
+
+// ---------- esg ----------
+function renderEsg(){
+  const m=['jun','jul','ago','set','out','nov'];
+  const base=[612,640,655,701,742,803], real=[548,566,571,598,621,659];
+  const sumB=base.reduce((a,b)=>a+b),sumR=real.reduce((a,b)=>a+b);
+  $('#esgKpis').innerHTML=[
+    ['CO₂e emitido · nov',real[5]+' t','2.140 viagens'],
+    ['CO₂e evitado · 6 meses',(sumB-sumR)+' t','vs. frota 100% diesel'],
+    ['Intensidade','61 g/t·km','▼ 7% vs. junho'],
+    ['Viagens com gás','32%','meta 2027: 50%']
+  ].map(k=>`<div class="card kpi"><div class="lbl">${k[0]}</div><div class="val tabular">${k[1]}</div><div class="delta">${k[2]}</div></div>`).join('');
+  const W=520,H=240,pl=36,pb=26,max=900,bw=26;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  [0,300,600,900].forEach(v=>{const y=H-pb-(v/max)*(H-pb-10);s+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${v}</text>`});
+  m.forEach((mm,i)=>{const cx=pl+30+i*((W-pl-40)/6);
+    const hb=(base[i]/max)*(H-pb-10),hr=(real[i]/max)*(H-pb-10);
+    s+=`<rect x="${cx-bw}" y="${H-pb-hb}" width="${bw-2}" height="${hb}" rx="3" fill="var(--muted)" opacity=".35"><title>${mm}: ${base[i]} t se fosse diesel</title></rect>`;
+    s+=`<rect x="${cx}" y="${H-pb-hr}" width="${bw-2}" height="${hr}" rx="3" fill="var(--ok)"><title>${mm}: ${real[i]} t emitidas</title></rect>`;
+    s+=`<text x="${cx}" y="${H-8}" text-anchor="middle">${mm}</text>`;});
+  s+='</svg>';$('#esgChart').innerHTML=s;
+}
+
+// ---------- peak ----------
+const routes=[['CJM','RIO'],['JDI','RIO'],['CJM','BTM'],['EXT','CWB'],['GRU','BTM']];
+$('#pkRoute').innerHTML=routes.map((r,i)=>`<option value="${i}">${C[r[0]].c.replace(/-\w\w$/,'')} → ${C[r[1]].c.replace(/-\w\w$/,'')}</option>`).join('');
+const reservations=[{camp:'Black Friday 2026',route:'Cajamar → Duque de Caxias',n:34,st:'Em execução'}];
+function pkCalc(){
+  const b=+$('#pkBase').value||0,p=+$('#pkPeak').value||0,ri=+$('#pkRoute').value;
+  const own=b+6+ri, agg=8+(ri*2)%5, avail=own+agg, ok=p<=avail;
+  const tot=Math.max(avail,p);
+  $('#pkResult').innerHTML=`<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">Capacidade para a rota no período</div>
+  <div class="cap"><i style="width:${own/tot*100}%;background:var(--brand-2)"></i><i style="width:${agg/tot*100}%;background:var(--info);opacity:.55"></i>${ok?'':`<i style="width:${(p-avail)/tot*100}%;background:var(--bad)"></i>`}</div>
+  <div class="legend"><span><i style="background:var(--brand-2)"></i>Frota própria · ${own}/dia</span><span><i style="background:var(--info);opacity:.55"></i>Agregados · ${agg}/dia</span>${ok?'':`<span><i style="background:var(--bad)"></i>Excedente · ${p-avail}/dia</span>`}</div>
+  <p style="margin:12px 0 0">${ok?`<span class="pill p-ok">Capacidade garantida</span> Pedido de ${p} viagens/dia (+${Math.round((p/b-1)*100)}%) cabe na operação.`:`<span class="pill p-warn">Atenção</span> Faltam ${p-avail} viagens/dia. Sugestão: antecipar coletas em D-2 ou distribuir pela rota Jundiaí.`}</p>`;
+  return {p,ok};
+}
+['pkBase','pkPeak','pkRoute','pkCamp'].forEach(id=>$('#'+id).oninput=pkCalc);
+function pkRender(){$('#pkList').innerHTML=reservations.map(r=>`<div class="alert ${r.st==='Em execução'?'ok':'warn'}"><b>${r.camp}</b><p>${r.route} · ${r.n} viagens/dia</p><div style="margin-top:6px"><span class="pill ${r.st==='Em execução'?'p-ok':'p-warn'}">${r.st}</span></div></div>`).join('')}
+$('#pkBook').onclick=()=>{const {p}=pkCalc();const opt=$('#pkRoute').selectedOptions[0].textContent;reservations.unshift({camp:$('#pkCamp').value,route:opt,n:p,st:'Aguardando confirmação'});pkRender();toast('Pedido de capacidade enviado ao comercial Norvale.')};
+
+// ---------- alerts config + chat ----------
+const evts=[['Saída do CD','coleta concluída e lacre aplicado',1,0],['Risco de atraso','previsão passou da janela agendada',1,1],['Chegada na doca','caminhão no CD de destino',1,0],['Canhoto assinado','entrega concluída',0,1],['Ocorrência de segurança','desvio de rota, lacre ou parada fora do plano',1,1]];
+$('#toggles').innerHTML=evts.map((e,i)=>`<div class="tg"><div class="name"><b>${e[0]}</b><small>${e[1]}</small></div><label><input type="checkbox" ${e[2]?'checked':''}> WhatsApp</label><label><input type="checkbox" ${e[3]?'checked':''}> E-mail</label></div>`).join('');
+function addMsg(t,me){const el=document.createElement('div');el.className='msg'+(me?' me':'');el.innerHTML=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/\*(.+?)\*/g,'<b>$1</b>')+`<span class="tm">${hm(simNow)}</span>`;const b=$('#msgs');b.appendChild(el);b.scrollTop=b.scrollHeight}
+function answer(q){
+  const n=(q.match(/\d{5}/)||[])[0];
+  const t=n&&byId(n);
+  if(/canhoto|comprovante/i.test(q)&&t){return t.state==='entregue'?`Canhoto da ${t.id} assinado por ${t.receiver} às ${hm(t.deliveredAt)}.\nPDF: portal › Comprovantes${t.issue?'\n⚠️ '+t.issue:''}`:`A ${t.id} ainda não foi entregue. Previsão ${hm(eta(t))}.`}
+  if(t){const st=status(t);if(t.state==='entregue')return `A ${t.id} foi entregue às ${hm(t.deliveredAt)} no ${C[t.d].n}. ✅`;
+    return `🚚 Viagem ${t.id} · ${C[t.o].n} → ${C[t.d].n}\nStatus: ${st.l}${t.state==='parado'?' ('+t.stopReason+')':''}\nFaltam ${Math.round(t.km-t.done)} km\nPrevisão: ${hm(eta(t))} · janela ${hm(t.wStart)}–${hm(t.wEnd)}`}
+  if(/risco|atras/i.test(q)){const r=trips.filter(x=>status(x).k==='risco');return r.length?`${r.length} viagem(ns) em risco agora: ${r.map(x=>x.id+' (prev. '+hm(eta(x))+')').join(', ')}.`:'Nenhuma viagem em risco agora. 👍'}
+  if(/quant|andamento|rota/i.test(q)){return `${trips.filter(x=>x.state==='rota'||x.state==='parado').length} viagens em andamento e ${trips.filter(x=>x.state==='doca').length} na doca.`}
+  return 'Posso informar onde está uma viagem (envie o número, ex.: 20481), viagens em risco ou enviar um canhoto. Para falar com uma pessoa da central 24h, digite "atendente".';
+}
+function ask(q){addMsg(q,true);setTimeout(()=>addMsg(answer(q),false),600)}
+$('#chatForm').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(!v)return;$('#chatIn').value='';ask(v)};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a)ask(a.dataset.ask)});
+addMsg('Olá, Ana! Sou o assistente da Central 24h Norvale. Você recebe aqui os alertas das suas viagens e pode perguntar sobre qualquer carga. 🚚',false);
+
+// ---------- boot ----------
+renderAlerts();pkCalc();pkRender();render();
+try{const v=localStorage.getItem('pe-view');if(v&&document.getElementById('v-'+v))go(v)}catch(e){}
+setInterval(step,2000);
+})();
+</script>
+</body>
+</html>
